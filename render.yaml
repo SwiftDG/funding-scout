@@ -1,0 +1,19 @@
+# Render blueprint. With this file in the repo you can deploy from
+# Render → New → Blueprint, and the build and start commands are filled in
+# for you. GEMINI_API_KEY is left for you to paste in the dashboard; it is
+# deliberately not in this file or anywhere else in the repository.
+services:
+  - type: web
+    name: funding-scout
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
