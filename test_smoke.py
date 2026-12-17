@@ -68,11 +68,11 @@ def test_transient_retry():
             )
         return '{"clauses": [], "overall": "unclear"}', {"provider": "stub", "model": "stub"}
 
-    agent.RETRY_DELAY_SECONDS = 0
+    agent.RETRY_BACKOFF_SECONDS = (0, 0)
     attempts = []
     out, meta = asyncio.run(agent._call_with_retry("gemini", flaky, "prompt", attempts))
-    assert calls["n"] == 2, "a 503 must be retried once"
-    assert out is not None and attempts[0]["outcome"] == "HTTP 503, retried"
+    assert calls["n"] == 2, "a 503 must be retried"
+    assert out is not None and attempts[0]["outcome"] == "HTTP 503, retrying"
 
     # A 429 is a quota, not a blip: no retry.
     calls["n"] = 0

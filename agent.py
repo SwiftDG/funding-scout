@@ -31,7 +31,10 @@ GROQ_KEY = os.getenv("GROQ_API_KEY", "").strip()
 REQUEST_TIMEOUT = 90.0
 # Transient server-side failures worth one retry. 429 is a quota, so it is not here.
 TRANSIENT_STATUSES = {500, 502, 503, 504}
-RETRY_DELAY_SECONDS = 2.5
+# Three goes at the primary, backing off. Flash-Lite's free tier returns 503
+# 'model overloaded' in bursts, and a single retry was not riding them out.
+RETRY_BACKOFF_SECONDS = (2.5, 6.0)
+MAX_ATTEMPTS = 3
 MAX_SOURCE_CHARS = 24000
 
 # Every opportunity is checked against at least these headings, so that a rule
@@ -335,16 +338,16 @@ async def _call_with_retry(name, fn, user_prompt, attempts):
     usually clears within a second or two. One retry on the same provider costs
     little and saves the run; a 429 is a quota and is not retried.
     """
-    for attempt_no in (1, 2):
-        last = attempt_no == 2
+    for attempt_no in range(1, MAX_ATTEMPTS + 1):
+        last = attempt_no == MAX_ATTEMPTS
         try:
             raw, meta = await fn(user_prompt)
             return _parse_json(raw), meta
         except httpx.HTTPStatusError as exc:
             code = exc.response.status_code
             if code in TRANSIENT_STATUSES and not last:
-                attempts.append({"provider": name, "outcome": f"HTTP {code}, retried"})
-                await asyncio.sleep(RETRY_DELAY_SECONDS)
+                attempts.append({"provider": name, "outcome": f"HTTP {code}, retrying"})
+                await asyncio.sleep(RETRY_BACKOFF_SECONDS[attempt_no - 1])
                 continue
             attempts.append({
                 "provider": name,
@@ -354,8 +357,8 @@ async def _call_with_retry(name, fn, user_prompt, attempts):
             return None, None
         except (httpx.TimeoutException, httpx.TransportError) as exc:
             if not last:
-                attempts.append({"provider": name, "outcome": f"{type(exc).__name__}, retried"})
-                await asyncio.sleep(RETRY_DELAY_SECONDS)
+                attempts.append({"provider": name, "outcome": f"{type(exc).__name__}, retrying"})
+                await asyncio.sleep(RETRY_BACKOFF_SECONDS[attempt_no - 1])
                 continue
             attempts.append({"provider": name, "outcome": type(exc).__name__})
             return None, None
@@ -395,8 +398,16 @@ async def analyse_opportunity(
         }
         return analysis
 
-    raise AgentError(
-        "Every free-tier provider refused this run: "
-        + "; ".join(f"{a['provider']}: {a['outcome']}" for a in attempts)
-        + ". Free tiers reset daily, so try again later."
-    )
+    outcomes = "; ".join(f"{a['provider']}: {a['outcome']}" for a in attempts)
+    overloaded = any("50" in a["outcome"] for a in attempts)
+    quota = any("limit reached" in a["outcome"] for a in attempts)
+    if overloaded and not quota:
+        tail = (
+            "The model is busy, not out of quota. This usually clears within a minute — "
+            "press Check them again."
+        )
+    elif quota:
+        tail = "A daily free-tier limit has been reached. These reset at midnight Pacific time."
+    else:
+        tail = "Try again in a moment."
+    raise AgentError(f"No free-tier model would answer. {outcomes}. {tail}")
