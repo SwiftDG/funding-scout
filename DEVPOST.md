@@ -380,4 +380,4 @@ API credits to find out whether they're eligible for a grant.
 If the live demo is asleep, the first request takes about 50 seconds — the free Render instance has
 to start up. If both free tiers are exhausted for the day, the app will say so.
 
-Repository: **[your public repo URL]** · Install instructions are in `README.md`.
+Repository: https://github.com/SwiftDG/funding-scout · Install instructions are in `README.md`.
