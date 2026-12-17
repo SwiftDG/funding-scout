@@ -342,7 +342,10 @@ app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 
 @app.get("/")
+@app.head("/")
 def index() -> FileResponse:
+    """Uptime checkers and Render's own probe send HEAD, which a GET-only route
+    answers with 405. Accepting both keeps those checks green."""
     return FileResponse(BASE_DIR / "static" / "index.html")
 
 
