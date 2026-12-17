@@ -59,7 +59,7 @@ Free tiers only. No paid credits, no paid plan, no card.
 | Primary | `gemini-3.5-flash-lite` | Google AI Studio (Gemini API free tier) | about 10 requests/min, 500 requests/day per project |
 | Fallback | `openai/gpt-oss-20b` | GroqCloud free tier | 10 requests/min, 100 requests/day per model (reduced on 14 Dec 2026) |
 
-One analysis is one model call. A transient failure from the primary (HTTP 500, 502, 503 or 504, or
+One analysis is one model call, measured at 933 input and 1,212 output tokens on a 1,100-character listing. A transient failure from the primary (HTTP 500, 502, 503 or 504, or
 a timeout) is retried once on the same provider after a short pause, since a free tier under load
 returns "model overloaded" fairly often and it usually clears in seconds. A 429 is a quota, not a
 blip, so it is not retried. If the primary is still failing, the app moves to the fallback, and the

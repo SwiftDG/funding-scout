@@ -163,9 +163,10 @@ One listing is one model call. A batch of ten listings is ten calls. There is no
 re-reading, no retry storm and no background polling. The quote verification, deadline parsing and
 queue ordering use no model at all — they are ordinary Python.
 
-Token figures were measured from the actual prompt the app builds, counted as characters ÷ 4. The
-live API's own counts come back with every response and are shown in the interface under each
-analysis.
+Token figures are the API's own counts from a real run on the deployed app, shown in the interface
+under each analysis. An earlier draft of this document estimated output at around 600 tokens from
+the prompt size alone; the measured figure is roughly double that, and this table has been
+corrected to the measured value.
 
 No paid model, paid API plan, paid credit or premium subscription is used at runtime by any part of
 this project. No API key appears in this repository, in the video, or in any export.
