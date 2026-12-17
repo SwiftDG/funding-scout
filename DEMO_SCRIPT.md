@@ -6,7 +6,7 @@ Record at 1920×1080, browser zoom 110% so the clause text is readable on a phon
 **Before you hit record**
 - Deployed app open and warmed up (load it once and wait out the Render cold start).
 - Startup profile already filled in — don't spend demo time typing it.
-- Queue empty, so judges see it fill up during the run.
+- The list empty, so judges see it fill up during the run.
 - One browser tab. No API keys, no `.env`, no email, no notifications on screen.
 - Do a full practice run first so the model latency doesn't surprise you.
 
@@ -27,15 +27,15 @@ Record at 1920×1080, browser zoom 110% so the clause text is readable on a phon
 
 ### 0:25 – 0:45 · One profile, many listings
 
-*Scroll to the profile. Point at the filled fields. Then click Load 3 samples.*
+*Scroll to "The startup". Point at the filled fields. Then click "Use three samples".*
 
 > You describe your startup once. Sector, stage, country, whether you're registered with the CAC,
 > founder's age, team size. It's saved — you never type it again.
 >
 > Then you add every listing you've got. I'm loading three. Put a name in here for who's reviewing
-> them, and check them all at once.
+> them, and check them in one go.
 
-*Type "David" in the owner box. Click **Check all**.*
+*Type "David" in the "who reviews these" box. Click **Check them**.*
 
 ### 0:45 – 1:10 · The batch and the queue
 
@@ -43,10 +43,11 @@ Record at 1920×1080, browser zoom 110% so the clause text is readable on a phon
 
 > One model call per listing, on a free tier. I can walk away while this runs.
 
-*Results land. Point at the three counters at the top.*
+*Results land. Point at the line under the masthead.*
 
-> And here's the part that matters to me. Three waiting on a decision. One closing within three
-> days — that's at the top. One with nobody assigned.
+> And here's the part that matters to me. Three waiting on a decision, one closing within three
+> days, one with nobody assigned. The red is the only colour on the page, and it only ever means
+> something needs attention.
 >
 > The order isn't by how good they look. It's by what I can still act on, soonest deadline first.
 > The accelerator that already closed is at the bottom. Nothing here can quietly expire, because
@@ -60,8 +61,9 @@ Record at 1920×1080, browser zoom 110% so the clause text is readable on a phon
 > categories every time, and where the listing says nothing, it says "not stated" instead of
 > guessing.
 >
-> Every row carries the quote from the listing. And underneath each quote, in green — it tells you
-> that quote was found in the source text, word for word.
+> Every finding carries the quote from the listing, set in the serif so you can see at a glance
+> whose words they are. Underneath each quote it tells you whether it was found in the source text,
+> word for word.
 
 *Collapse it. Open the Sahel Agritech one. Scroll to the "could not confirm" banner.*
 
@@ -76,7 +78,7 @@ Record at 1920×1080, browser zoom 110% so the clause text is readable on a phon
 
 ### 1:55 – 2:30 · The human checkpoint
 
-*Scroll to the green checkpoint box. Pause on the heading.*
+*Scroll to the boxed decision panel at the foot of the finding. Pause on the heading.*
 
 > Then it stops. Nothing has been sent anywhere, and nothing can be — the agent has no credentials,
 > no browser, and no submit action anywhere in the code.
@@ -87,14 +89,14 @@ Record at 1920×1080, browser zoom 110% so the clause text is readable on a phon
 
 > I edit it, I write down why I'm deciding what I'm deciding, and I choose.
 
-*Click **Reject**. Show it move to Decided. Then open another row and click **Needs more info**.*
+*Click **Drop it**. Show it move to Decided. Then open another row and click **Need to know more**.*
 
-> Rejected, with the reason recorded. And if I'm not ready — needs more info keeps it in the queue,
+> Dropped, with the reason recorded. And if I'm not ready, "need to know more" keeps it in the list,
 > because it's still waiting on a person. It doesn't get to disappear just because I looked at it.
 
 ### 2:30 – 2:45 · Close
 
-*Scroll to the "Running on" line at the top of the page.*
+*Scroll to the colophon line at the foot of the page.*
 
 > One model call per listing, free tier, no card. Gemini Flash-Lite, with Groq as a fallback when
 > the daily limit runs out.

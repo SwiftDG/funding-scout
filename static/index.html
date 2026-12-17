@@ -4,253 +4,282 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Funding Scout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg:#101208; --panel:#181b13; --panel-2:#1f2319; --panel-3:#262b1f;
-    --line:#2f3626; --line-2:#3d4631;
-    --text:#e9ece1; --muted:#99a289; --dim:#6f775f;
-    --accent:#a8d85c; --accent-dim:#6d8f3a;
-    --pass:#86c96f; --fail:#e5805f; --warn:#e9c558; --info:#8fb0d0;
-    --urgent:#e5805f; --soon:#e9c558;
+    --paper:   #eceff1;
+    --sheet:   #f7f9fa;
+    --ink:     #16202a;
+    --ink-mid: #4a5a68;
+    --ink-pale:#8798a5;
+    --rule:    #c3cdd4;
+    --rule-hi: #9fadb7;
+    --stamp:   #a8271c;
+    --stamp-bg:#f6e4e1;
+    --sans: "Public Sans", system-ui, sans-serif;
+    --serif: "Newsreader", Georgia, serif;
   }
-  * { box-sizing:border-box; }
-  html { -webkit-text-size-adjust:100%; }
-  body { margin:0; background:var(--bg); color:var(--text);
-    font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  .wrap { max-width:1120px; margin:0 auto; padding:26px 18px 90px; }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 400 15.5px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  .sheet {
+    max-width: 940px; margin: 0 auto; background: var(--sheet);
+    border-left: 1px solid var(--rule); border-right: 1px solid var(--rule);
+    min-height: 100vh; padding: 0 0 80px;
+  }
+  .pad { padding: 0 34px; }
 
-  header { margin-bottom:22px; }
-  h1 { font-size:21px; margin:0 0 5px; letter-spacing:-0.01em; }
-  header p { margin:0; color:var(--muted); font-size:14px; max-width:74ch; }
+  /* masthead */
+  .masthead { padding: 38px 34px 20px; border-bottom: 2px solid var(--ink); }
+  h1 { font: 400 52px/0.98 var(--serif); margin: 0 0 12px; letter-spacing: -0.02em; }
+  .masthead p { margin: 0; max-width: 58ch; color: var(--ink-mid); font-size: 15px; }
 
-  .stats { display:flex; gap:10px; flex-wrap:wrap; margin:18px 0 22px; }
-  .stat { flex:1 1 160px; background:var(--panel); border:1px solid var(--line);
-    border-radius:9px; padding:13px 15px; }
-  .stat .n { font-size:25px; font-weight:700; line-height:1.1; }
-  .stat .l { font-size:12px; color:var(--muted); margin-top:3px; }
-  .stat.alert { border-color:rgba(229,128,95,.5); background:rgba(229,128,95,.07); }
-  .stat.alert .n { color:var(--urgent); }
+  /* the standfirst sentence that replaces stat tiles */
+  .standfirst {
+    padding: 16px 34px; border-bottom: 1px solid var(--rule);
+    font-size: 15.5px; color: var(--ink-mid);
+  }
+  .standfirst b { color: var(--ink); font-weight: 600; }
+  .standfirst .flag { color: var(--stamp); font-weight: 600; }
 
-  section { background:var(--panel); border:1px solid var(--line); border-radius:11px;
-    padding:19px; margin-bottom:17px; }
-  .sec-head { display:flex; justify-content:space-between; align-items:baseline;
-    gap:12px; margin-bottom:14px; flex-wrap:wrap; }
-  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted);
-    margin:0; font-weight:700; }
-  .sec-note { font-size:12.5px; color:var(--dim); }
+  section { border-bottom: 1px solid var(--rule); padding: 24px 34px 26px; }
+  h2 { font: 500 23px/1.2 var(--serif); margin: 0 0 3px; }
+  .note { font-size: 13.5px; color: var(--ink-pale); margin: 0 0 16px; }
 
-  label { display:block; font-size:12.5px; color:var(--muted); margin-bottom:5px; }
-  input, textarea, select { width:100%; background:var(--panel-2); color:var(--text);
-    border:1px solid var(--line-2); border-radius:7px; padding:9px 11px; font:inherit; font-size:14px; }
-  input:focus, textarea:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px; }
-  textarea { resize:vertical; min-height:110px; font-size:13.5px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:13px; }
+  label { display: block; font-size: 12.5px; color: var(--ink-mid); margin-bottom: 4px; }
+  input, textarea, select {
+    width: 100%; background: #fff; color: var(--ink);
+    border: 1px solid var(--rule-hi); border-radius: 2px;
+    padding: 7px 9px; font: 400 14.5px/1.4 var(--sans);
+  }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
+  textarea { resize: vertical; min-height: 104px; font-size: 14px; line-height: 1.5; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 12px 16px; }
 
-  button { background:var(--accent); color:#13170c; border:0; border-radius:7px;
-    padding:10px 17px; font:inherit; font-weight:600; cursor:pointer; }
-  button:hover:not(:disabled) { filter:brightness(1.08); }
-  button:disabled { opacity:.45; cursor:not-allowed; }
-  button.secondary { background:var(--panel-3); color:var(--text); border:1px solid var(--line-2); }
-  button.small { padding:6px 12px; font-size:13px; }
-  button.link { background:none; border:0; color:var(--muted); padding:4px 6px;
-    font-size:13px; text-decoration:underline; }
-  .row { display:flex; gap:9px; flex-wrap:wrap; align-items:center; }
-  .mt { margin-top:14px; }
+  button {
+    background: var(--ink); color: var(--sheet); border: 1px solid var(--ink);
+    border-radius: 2px; padding: 8px 15px; font: 500 14px/1.3 var(--sans); cursor: pointer;
+  }
+  button:hover:not(:disabled) { background: #0d1620; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button.quiet { background: transparent; color: var(--ink); border-color: var(--rule-hi); }
+  button.quiet:hover:not(:disabled) { background: #fff; border-color: var(--ink); }
+  button.plain { background: none; border: 0; color: var(--ink-mid); padding: 2px 4px;
+                 text-decoration: underline; font-size: 13px; }
+  .row { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
+  .mt { margin-top: 14px; }
 
-  details.profile summary { cursor:pointer; list-style:none; display:flex;
-    justify-content:space-between; align-items:center; gap:10px; }
-  details.profile summary::-webkit-details-marker { display:none; }
-  .prof-line { font-size:13px; color:var(--muted); }
-  .chev { color:var(--dim); font-size:12px; }
+  /* profile, set as a form header */
+  details.profile summary { cursor: pointer; list-style: none; display: flex;
+    justify-content: space-between; align-items: baseline; gap: 14px; }
+  details.profile summary::-webkit-details-marker { display: none; }
+  .filled { font-size: 14px; color: var(--ink-mid); }
+  .edit { font-size: 13px; color: var(--ink-mid); text-decoration: underline; flex-shrink: 0; }
 
-  .inp-card { border:1px solid var(--line-2); border-radius:9px; padding:13px;
-    margin-bottom:11px; background:var(--panel-2); }
-  .inp-head { display:flex; gap:9px; align-items:center; margin-bottom:9px; }
-  .inp-head input { flex:1; }
-  .tabs { display:inline-flex; gap:5px; margin-bottom:9px; }
-  .tabs button { background:transparent; color:var(--muted); border:1px solid var(--line-2);
-    padding:5px 11px; font-weight:500; font-size:12.5px; }
-  .tabs button[aria-selected="true"] { background:var(--panel-3); color:var(--text); }
+  /* listing entries, numbered like exhibits */
+  .entry { border-top: 1px solid var(--rule); padding: 14px 0 16px; display: grid;
+           grid-template-columns: 30px 1fr; gap: 0 14px; }
+  .entry:first-of-type { border-top: 0; }
+  .entry-no { font: 400 15px/1.9 var(--serif); color: var(--ink-pale); }
+  .entry-head { display: flex; gap: 10px; align-items: center; margin-bottom: 9px; }
+  .entry-head input { flex: 1; }
+  .modes { display: inline-flex; gap: 0; margin-bottom: 9px; }
+  .modes button { background: transparent; color: var(--ink-mid); border: 1px solid var(--rule-hi);
+                  padding: 4px 11px; font-size: 13px; border-radius: 0; }
+  .modes button:first-child { border-radius: 2px 0 0 2px; }
+  .modes button:last-child { border-radius: 0 2px 2px 0; border-left: 0; }
+  .modes button[aria-selected="true"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
 
-  .chip { display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.05em;
-    text-transform:uppercase; padding:3px 7px; border-radius:4px; white-space:nowrap; }
-  .c-pass { background:rgba(134,201,111,.16); color:var(--pass); }
-  .c-fail { background:rgba(229,128,95,.16); color:var(--fail); }
-  .c-warn { background:rgba(233,197,88,.16); color:var(--warn); }
-  .c-info { background:rgba(143,176,208,.16); color:var(--info); }
-  .c-dim  { background:rgba(255,255,255,.055); color:var(--muted); }
+  /* the docket */
+  .matter { border-top: 1px solid var(--rule); }
+  .matter:last-child { border-bottom: 1px solid var(--rule); }
+  .matter-head { width: 100%; background: none; border: 0; border-radius: 0; color: inherit;
+    font: inherit; text-align: left; cursor: pointer; padding: 14px 0;
+    display: grid; grid-template-columns: 30px minmax(0,1fr) auto; gap: 0 14px; align-items: start; }
+  /* The generic button hover out-specifies the bare-button variants, so these
+     have to win it back explicitly. */
+  button.matter-head:hover, button.matter-head:focus-visible { background: #fff; color: inherit; }
+  button.plain:hover { background: none; color: var(--ink); }
+  .modes button[aria-selected="false"]:hover { background: #fff; color: var(--ink); }
+  .matter-no { font: 400 15px/1.4 var(--serif); color: var(--ink-pale); }
+  .matter-name { display: block; font-weight: 600; font-size: 15.5px; }
+  .matter-sub { display: block; font-size: 13.5px; color: var(--ink-mid); margin-top: 3px; }
+  .matter-sub .unassigned { color: var(--stamp); font-weight: 600; }
+  .matter-right { text-align: right; font-size: 13.5px; color: var(--ink-mid);
+    white-space: nowrap; padding-top: 1px; }
+  .matter-right .due { display: block; font-weight: 600; color: var(--ink); }
+  .matter-right .due.soon { color: var(--stamp); }
+  .matter-right .due.gone { color: var(--ink-pale); font-weight: 400; }
+  .matter-body { padding: 4px 0 26px 44px; }
 
-  .qrow { border:1px solid var(--line-2); border-radius:9px; margin-bottom:9px;
-    background:var(--panel-2); overflow:hidden; }
-  .qrow.urgent { border-color:rgba(229,128,95,.5); }
-  .qhead { display:flex; gap:12px; align-items:center; padding:13px 15px; cursor:pointer;
-    width:100%; background:none; border:0; text-align:left; color:inherit; font:inherit; }
-  .qhead:hover { background:rgba(255,255,255,.022); }
-  .qmain { flex:1; min-width:0; }
-  .qname { font-weight:600; font-size:14.5px; margin-bottom:3px;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .qsub { font-size:12.5px; color:var(--muted); overflow:hidden;
-    text-overflow:ellipsis; white-space:nowrap; }
-  .qside { display:flex; gap:7px; align-items:center; flex-shrink:0; }
-  .qbody { padding:0 15px 15px; border-top:1px solid var(--line); }
+  .alert { border-left: 3px solid var(--stamp); background: var(--stamp-bg);
+           padding: 10px 13px; margin: 0 0 16px; font-size: 14px; }
+  .alert b { color: var(--stamp); }
+  .caution { border-left: 3px solid var(--rule-hi); background: #fff;
+             padding: 10px 13px; margin: 0 0 16px; font-size: 14px; }
 
-  .clause { border:1px solid var(--line); border-radius:8px; padding:12px 13px;
-    margin-bottom:8px; background:var(--panel); }
-  .clause-head { display:flex; justify-content:space-between; gap:11px; align-items:flex-start; }
-  .clause-cat { font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); }
-  .clause-req { font-weight:600; margin:2px 0 7px; font-size:14px; }
-  blockquote { margin:7px 0; padding:8px 11px; border-left:3px solid var(--line-2);
-    background:rgba(255,255,255,.025); font-size:13px; color:#cdd5c0; }
-  .qcheck { font-size:11.5px; margin-top:5px; }
-  .q-exact { color:var(--pass); } .q-near { color:var(--warn); }
-  .q-unverified { color:var(--fail); font-weight:600; } .q-empty { color:var(--dim); }
-  .reason { font-size:13px; color:#c3cbb6; margin-top:5px; }
+  /* findings: margin mark, then the rule, then the quote */
+  .finding { display: grid; grid-template-columns: 22px 1fr; gap: 0 12px;
+             padding: 13px 0; border-top: 1px solid var(--rule); }
+  .mark { font-size: 14px; line-height: 1.5; color: var(--ink-pale); }
+  .mark.bad { color: var(--stamp); font-weight: 700; }
+  .finding-top { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; }
+  .requirement { font-weight: 600; font-size: 14.5px; }
+  .ruling { font-size: 13px; color: var(--ink-mid); white-space: nowrap; }
+  .ruling.bad { color: var(--stamp); font-weight: 600; }
+  .category { font-size: 13px; color: var(--ink-pale); margin-bottom: 1px; }
+  blockquote { margin: 9px 0 0; padding: 0 0 0 14px; border-left: 2px solid var(--rule-hi);
+               font: 400 15.5px/1.5 var(--serif); color: #223140; max-width: 66ch; }
+  .provenance { font-size: 12.5px; margin-top: 5px; color: var(--ink-pale); }
+  .provenance.bad { color: var(--stamp); }
+  .reason { font-size: 14px; color: var(--ink-mid); margin-top: 7px; max-width: 64ch; }
 
-  .checkpoint { border:2px solid var(--accent-dim); border-radius:10px; padding:16px;
-    background:rgba(168,216,92,.05); margin-top:15px; }
-  .checkpoint h3 { margin:0 0 3px; font-size:15px; }
+  /* the decision */
+  .decision { border: 1px solid var(--ink); border-top-width: 3px; padding: 18px; margin-top: 22px; background: #fff; }
+  .decision h3 { font: 500 18px/1.3 var(--serif); margin: 0 0 4px; }
 
-  .banner { padding:10px 13px; border-radius:7px; margin-bottom:14px; font-size:13.5px; }
-  .banner.err { background:rgba(229,128,95,.11); border:1px solid rgba(229,128,95,.38); color:#f0b6a4; }
-  .banner.ok  { background:rgba(134,201,111,.1); border:1px solid rgba(134,201,111,.33); color:#bfe0b2; }
-  .banner.warn{ background:rgba(233,197,88,.1); border:1px solid rgba(233,197,88,.33); color:#ead79c; }
+  .msg { padding: 10px 13px; margin: 0 0 16px; font-size: 14px; border-left: 3px solid; }
+  .msg.bad { border-color: var(--stamp); background: var(--stamp-bg); }
+  .msg.good { border-color: var(--ink); background: #fff; }
+  .msg.warn { border-color: var(--rule-hi); background: #fff; }
 
-  table { width:100%; border-collapse:collapse; font-size:13.5px; }
-  th,td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--muted); font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; }
+  /* Booktabs: a rule above, a rule under the headings, a rule below. Nothing between rows. */
+  table { width: 100%; border-collapse: collapse; font-size: 14px;
+          border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+  th, td { text-align: left; padding: 8px 14px 8px 0; vertical-align: top; }
+  thead th { font-weight: 600; font-size: 13px; color: var(--ink-mid);
+             border-bottom: 1px solid var(--rule-hi); }
+  tbody th { font-weight: 600; font-size: 13.5px; }
+  td.bad { color: var(--stamp); }
 
-  .empty { color:var(--dim); font-size:13.5px; padding:6px 0; }
-  .hidden { display:none !important; }
-  .meta { font-size:11.5px; color:var(--dim); border-top:1px solid var(--line);
-    margin-top:13px; padding-top:11px; }
-  .prog { background:var(--panel-2); border:1px solid var(--line-2); border-radius:8px;
-    padding:12px 14px; margin-bottom:13px; }
-  .bar { height:5px; background:var(--panel-3); border-radius:3px; overflow:hidden; margin-top:9px; }
-  .bar div { height:100%; background:var(--accent); transition:width .25s; }
-  .spinner { display:inline-block; width:12px; height:12px; border:2px solid rgba(0,0,0,.25);
-    border-top-color:#13170c; border-radius:50%; animation:spin .7s linear infinite;
-    vertical-align:-2px; margin-right:7px; }
-  @keyframes spin { to { transform:rotate(360deg); } }
-  @media (max-width:620px) {
-    .qhead { flex-wrap:wrap; } .qside { width:100%; }
-    .stat .n { font-size:21px; }
+  .empty { color: var(--ink-pale); font-size: 14px; }
+  .hidden { display: none !important; }
+  .apparatus { font-size: 12.5px; color: var(--ink-pale); border-top: 1px solid var(--rule);
+               margin-top: 16px; padding-top: 11px; }
+  .progress { border-left: 3px solid var(--ink); background: #fff; padding: 11px 13px;
+              margin-bottom: 14px; font-size: 14px; }
+  .bar { height: 3px; background: var(--rule); margin-top: 9px; }
+  .bar div { height: 100%; background: var(--ink); transition: width .25s; }
+  .colophon { padding: 22px 34px 0; font-size: 12.5px; color: var(--ink-pale); max-width: 70ch; }
+  @media (max-width: 620px) {
+    .pad, .masthead, section, .standfirst, .colophon { padding-left: 20px; padding-right: 20px; }
+    h1 { font-size: 38px; }
+    .matter-head { grid-template-columns: 22px 1fr; }
+    .matter-right { grid-column: 2; text-align: left; margin-top: 5px; }
+    .matter-body { padding-left: 0; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="sheet">
 
-<header>
+<div class="masthead">
   <h1>Funding Scout</h1>
-  <p>Check a stack of grant and competition listings against your startup in one pass. Every verdict
-     quotes the rule behind it, and every quote is checked against the source. Nothing is ever
-     submitted — each opportunity waits for a named person to decide.</p>
-</header>
+  <p>Reads a stack of grant listings against one startup. Each ruling quotes the rule it rests on,
+     and each quote is checked back against the listing before you see it. Nothing is ever sent —
+     every opportunity waits here for a named person to decide.</p>
+</div>
 
-<div id="health" class="sec-note" style="margin-bottom:6px"></div>
-<div id="banner" class="hidden"></div>
-
-<div class="stats" id="stats"></div>
+<div class="standfirst" id="standfirst"></div>
+<div class="pad" style="padding-top:18px"><div id="msg" class="hidden"></div></div>
 
 <section>
   <details class="profile" id="profileBox">
     <summary>
       <div>
-        <h2 style="margin-bottom:4px">Your startup</h2>
-        <div class="prof-line" id="profSummary">Not filled in yet</div>
+        <h2>The startup</h2>
+        <div class="filled" id="profFilled">Nothing entered yet</div>
       </div>
-      <span class="chev">edit</span>
+      <span class="edit">edit</span>
     </summary>
-    <div class="grid mt">
-      <div><label for="startup_name">Startup name</label><input id="startup_name" placeholder="OGverse"></div>
-      <div><label for="sector">Sector</label><input id="sector" placeholder="Edtech / opportunity discovery"></div>
+    <div class="fields mt">
+      <div><label for="startup_name">Name</label><input id="startup_name" placeholder="OGverse"></div>
+      <div><label for="sector">Sector</label><input id="sector" placeholder="Edtech"></div>
       <div><label for="stage">Stage</label><input id="stage" placeholder="Pre-seed, pre-revenue"></div>
       <div><label for="country">Country</label><input id="country" placeholder="Nigeria"></div>
-      <div><label for="registered">Registered?</label>
+      <div><label for="registered">Registration</label>
         <select id="registered">
-          <option value="Yes, CAC registered">Yes, CAC registered</option>
-          <option value="No, not registered">No, not registered</option>
-          <option value="Registration in progress">Registration in progress</option>
+          <option value="Yes, CAC registered">CAC registered</option>
+          <option value="No, not registered">Not registered</option>
+          <option value="Registration in progress">Registration under way</option>
         </select></div>
       <div><label for="founder_age">Founder age</label><input id="founder_age" placeholder="18"></div>
       <div><label for="team_size">Team size</label><input id="team_size" placeholder="2"></div>
       <div><label for="traction">Traction</label><input id="traction" placeholder="400 users, no revenue"></div>
     </div>
-    <div class="sec-note mt">Saved in this browser. Typed once, reused for every listing you check.</div>
+    <p class="note mt">Kept in this browser. Entered once, used for every listing you check.</p>
   </details>
 </section>
 
 <section>
-  <div class="sec-head">
-    <h2>Opportunities to check</h2>
-    <span class="sec-note">One model call each, on a free tier. Add as many as you have.</span>
-  </div>
-  <div id="inputs"></div>
+  <h2>Listings to check</h2>
+  <p class="note">One model call each. Add as many as you have in front of you.</p>
+  <div id="entries"></div>
   <div class="row mt">
-    <button id="runBtn" onclick="checkAll()">Check all</button>
-    <button class="secondary" onclick="addInput()">Add another</button>
-    <button class="secondary" onclick="loadSamples()">Load 3 samples</button>
-    <input id="owner" placeholder="Who reviews these? e.g. David"
-           style="width:auto;flex:1;min-width:190px">
+    <button id="runBtn" onclick="checkAll()">Check them</button>
+    <button class="quiet" onclick="addInput()">Add another</button>
+    <button class="quiet" onclick="loadSamples()">Use three samples</button>
+    <input id="owner" placeholder="Who reviews these?" style="width:auto;flex:1;min-width:180px">
   </div>
   <div id="progress"></div>
 </section>
 
 <section>
-  <div class="sec-head">
-    <h2>Awaiting a decision</h2>
-    <span class="sec-note">Checked, but nobody has decided yet. This is where opportunities get lost.</span>
-  </div>
-  <div id="queue" class="empty">Nothing waiting. Check some listings above.</div>
+  <h2>Awaiting a decision</h2>
+  <p class="note">Checked, but nobody has ruled on them yet. This is where opportunities get lost.</p>
+  <div id="docket" class="empty">Nothing waiting. Check a listing above and it will land here.</div>
 </section>
 
-<section>
-  <div class="sec-head">
-    <h2>Decided</h2>
-    <span class="sec-note">Your call, with your reason recorded.</span>
-  </div>
-  <div id="shortlist" class="empty">Nothing decided yet.</div>
+<section style="border-bottom:0">
+  <h2>Decided</h2>
+  <p class="note">Your ruling, with your reason kept beside it.</p>
+  <div id="decided" class="empty">Nothing decided yet. Your rulings and your reasons will be kept here.</div>
 </section>
+
+<p class="colophon" id="colophon"></p>
 
 </div>
 
 <script>
 const PROFILE_FIELDS = ["startup_name","sector","stage","country","registered","founder_age","team_size","traction"];
-let inputs = [];
-let nextId = 1;
-let openRun = null;
-let busy = false;
+const TYPED = ["startup_name","sector","stage","country","founder_age","team_size","traction"];
+let inputs = [], nextId = 1, openRun = null, busy = false;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
   c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-function banner(msg, kind) {
-  const b = $("banner");
-  if (!msg) { b.className = "hidden"; return; }
-  b.className = "banner " + kind;
-  b.textContent = msg;
+function message(text, kind) {
+  const b = $("msg");
+  if (!text) { b.className = "hidden"; return; }
+  b.className = "msg " + kind;
+  b.textContent = text;
 }
 
 async function api(path, body) {
   const res = await fetch(path, { method:"POST", headers:{"Content-Type":"application/json"},
                                   body: JSON.stringify(body) });
-  const data = await res.json().catch(() => ({ detail:"The server returned something unreadable." }));
+  const data = await res.json().catch(() => ({ detail:"The server sent something unreadable." }));
   if (!res.ok) throw new Error(data.detail || ("HTTP " + res.status));
   return data;
 }
 
-/* ---------- profile ---------- */
+/* ---------- the startup ---------- */
 
 function readProfile() {
   const p = {};
   PROFILE_FIELDS.forEach(f => p[f] = $(f).value.trim());
   localStorage.setItem("fs_profile", JSON.stringify(p));
-  // The registration dropdown always has a value, so it alone does not count
-  // as a filled-in profile.
-  const typed = [p.startup_name, p.sector, p.stage, p.country, p.founder_age].filter(Boolean);
-  const bits = typed.length ? typed.concat([p.registered]).join(" · ") : "";
-  $("profSummary").textContent = bits || "Not filled in yet";
+  const typed = TYPED.map(f => p[f]).filter(Boolean);
+  $("profFilled").textContent = typed.length
+    ? typed.slice(0, 4).join(", ") + (p.registered ? ", " + p.registered.toLowerCase() : "")
+    : "Nothing entered yet";
   return p;
 }
 
@@ -258,54 +287,53 @@ function restoreProfile() {
   try {
     const saved = JSON.parse(localStorage.getItem("fs_profile") || "{}");
     PROFILE_FIELDS.forEach(f => { if (saved[f]) $(f).value = saved[f]; });
-    if (!PROFILE_FIELDS.some(f => saved[f])) $("profileBox").open = true;
+    if (!TYPED.some(f => saved[f])) $("profileBox").open = true;
   } catch (e) { $("profileBox").open = true; }
   readProfile();
   const owner = localStorage.getItem("fs_owner");
   if (owner) $("owner").value = owner;
 }
 
-/* ---------- opportunity inputs ---------- */
+/* ---------- listings ---------- */
 
 function addInput(name, text) {
   inputs.push({ id: nextId++, name: name || "", text: text || "", url: "", mode: "paste" });
   renderInputs();
 }
-
 function removeInput(id) {
   inputs = inputs.filter(i => i.id !== id);
   if (!inputs.length) addInput(); else renderInputs();
 }
-
 function syncInput(id, field, value) {
   const item = inputs.find(i => i.id === id);
   if (item) item[field] = value;
 }
-
 function setMode(id, mode) {
   const item = inputs.find(i => i.id === id);
   if (item) { item.mode = mode; renderInputs(); }
 }
 
 function renderInputs() {
-  $("inputs").innerHTML = inputs.map((i, idx) => `
-    <div class="inp-card">
-      <div class="inp-head">
-        <span class="chip c-dim">${idx + 1}</span>
-        <input value="${esc(i.name)}" placeholder="Name this opportunity (optional)"
-               oninput="syncInput(${i.id},'name',this.value)">
-        ${inputs.length > 1 ? `<button class="link" onclick="removeInput(${i.id})">remove</button>` : ""}
+  $("entries").innerHTML = inputs.map((i, idx) => `
+    <div class="entry">
+      <div class="entry-no">${idx + 1}</div>
+      <div>
+        <div class="entry-head">
+          <input value="${esc(i.name)}" placeholder="What is it called?"
+                 oninput="syncInput(${i.id},'name',this.value)">
+          ${inputs.length > 1 ? `<button class="plain" onclick="removeInput(${i.id})">remove</button>` : ""}
+        </div>
+        <div class="modes">
+          <button aria-selected="${i.mode === 'paste'}" onclick="setMode(${i.id},'paste')">Paste the rules</button>
+          <button aria-selected="${i.mode === 'url'}" onclick="setMode(${i.id},'url')">Fetch a page</button>
+        </div>
+        ${i.mode === "paste"
+          ? `<textarea placeholder="Paste the eligibility rules. Quotes get checked against this exact text, so paste the real wording."
+               oninput="syncInput(${i.id},'text',this.value)">${esc(i.text)}</textarea>`
+          : `<input value="${esc(i.url)}" placeholder="https://example.org/grant-2026"
+               oninput="syncInput(${i.id},'url',this.value)">
+             <p class="note" style="margin:6px 0 0">A page that needs JavaScript will come back empty. Paste the text instead.</p>`}
       </div>
-      <div class="tabs">
-        <button aria-selected="${i.mode === 'paste'}" onclick="setMode(${i.id},'paste')">Paste rules</button>
-        <button aria-selected="${i.mode === 'url'}" onclick="setMode(${i.id},'url')">Fetch URL</button>
-      </div>
-      ${i.mode === "paste"
-        ? `<textarea placeholder="Paste the eligibility rules. Quotes are checked against this exact text."
-             oninput="syncInput(${i.id},'text',this.value)">${esc(i.text)}</textarea>`
-        : `<input value="${esc(i.url)}" placeholder="https://example.org/grant-2026"
-             oninput="syncInput(${i.id},'url',this.value)">
-           <div class="sec-note" style="margin-top:6px">Pages needing JavaScript will not load — paste the text instead.</div>`}
     </div>`).join("");
 }
 
@@ -313,10 +341,10 @@ function loadSamples() {
   inputs = [];
   SAMPLES.forEach(s => inputs.push({ id: nextId++, name: s.name, text: s.text, url: "", mode: "paste" }));
   renderInputs();
-  banner("Three synthetic listings loaded. We wrote them for testing — they are not real programmes.", "ok");
+  message("Three samples loaded. We wrote them for testing; they are not real programmes.", "good");
 }
 
-/* ---------- the batch run ---------- */
+/* ---------- the run ---------- */
 
 function readyInputs() {
   return inputs.filter(i => (i.mode === "paste" ? i.text.trim().length >= 100 : i.url.trim().length > 4));
@@ -325,250 +353,250 @@ function readyInputs() {
 async function checkAll() {
   if (busy) return;
   const profile = readProfile();
-  const typed = ["startup_name","sector","stage","country","founder_age","team_size","traction"];
-  if (!typed.some(f => profile[f])) {
+  if (!TYPED.some(f => profile[f])) {
     $("profileBox").open = true;
-    return banner("Fill in your startup first — it is what the rules get checked against.", "err");
+    return message("Describe the startup first. That is what the rules get checked against.", "bad");
   }
   const todo = readyInputs();
-  if (!todo.length) return banner("Add at least one listing: paste 100+ characters of rules, or give a URL.", "err");
+  if (!todo.length) return message("Add a listing: paste 100 characters or more of rules, or give a page to fetch.", "bad");
 
   const owner = $("owner").value.trim();
   localStorage.setItem("fs_owner", owner);
 
-  busy = true;
-  $("runBtn").disabled = true;
-  banner("", null);
-  let done = 0, failed = [];
+  busy = true; $("runBtn").disabled = true; message("", null);
+  let done = 0; const failed = [];
 
   for (const item of todo) {
-    $("progress").innerHTML = `<div class="prog"><span class="spinner"></span>
-      Checking ${done + 1} of ${todo.length}${item.name ? " — " + esc(item.name) : ""}
-      <div class="bar"><div style="width:${(done / todo.length) * 100}%"></div></div></div>`;
+    $("progress").innerHTML = `<div class="progress">Reading ${done + 1} of ${todo.length}${
+      item.name ? ": " + esc(item.name) : ""}<div class="bar"><div style="width:${(done / todo.length) * 100}%"></div></div></div>`;
     try {
-      await api("/api/analyse", {
-        profile, owner,
-        source_name: item.name,
+      await api("/api/analyse", { profile, owner, source_name: item.name,
         source_text: item.mode === "paste" ? item.text : "",
-        source_url: item.mode === "url" ? item.url : ""
-      });
+        source_url: item.mode === "url" ? item.url : "" });
     } catch (e) {
-      failed.push((item.name || "untitled") + ": " + e.message);
+      failed.push((item.name || "untitled") + " — " + e.message);
     }
     done++;
-    await loadQueue();
+    await loadDocket();
   }
 
-  $("progress").innerHTML = "";
-  $("runBtn").disabled = false;
-  busy = false;
+  $("progress").innerHTML = ""; $("runBtn").disabled = false; busy = false;
 
-  if (failed.length === todo.length) {
-    banner("None of them went through. " + failed[0], "err");
-  } else if (failed.length) {
-    banner(`${todo.length - failed.length} checked. ${failed.length} failed — ${failed.join(" · ")}`, "warn");
-  } else {
-    banner(`${todo.length} checked. They are waiting for your decision below — nothing was sent anywhere.`, "ok");
-  }
+  if (failed.length === todo.length) message("None of them went through. " + failed[0], "bad");
+  else if (failed.length) message(`${todo.length - failed.length} read. ${failed.length} did not: ${failed.join("; ")}`, "warn");
+  else message(`${todo.length} read. They are waiting below for your decision. Nothing was sent anywhere.`, "good");
+
   inputs = []; addInput();
   await refresh();
 }
 
-/* ---------- queue ---------- */
+/* ---------- the docket ---------- */
 
-function deadlineChip(item) {
+function dueText(item) {
   const d = item.days_left;
-  if (d == null) return `<span class="chip c-dim">no date</span>`;
-  if (d < 0) return `<span class="chip c-dim">closed</span>`;
-  const cls = d <= 3 ? "c-fail" : d <= 14 ? "c-warn" : "c-dim";
-  const txt = d === 0 ? "today" : d === 1 ? "1 day left" : d + " days left";
-  return `<span class="chip ${cls}">${txt}</span>`;
+  if (d == null) return `<span class="due gone">no date given</span>`;
+  if (d < 0) return `<span class="due gone">closed</span>`;
+  const cls = d <= 3 ? "due soon" : "due";
+  return `<span class="${cls}">${d === 0 ? "closes today" : d === 1 ? "1 day left" : d + " days left"}</span>`;
 }
 
-function overallChip(overall) {
-  const map = {
-    likely_eligible: ["c-pass", "eligible"],
-    likely_ineligible: ["c-fail", "not eligible"],
-    action_needed: ["c-warn", "action needed"],
-    unclear: ["c-info", "unclear"]
-  };
-  const [cls, txt] = map[overall] || ["c-info", "unclear"];
-  return `<span class="chip ${cls}">${txt}</span>`;
-}
+const RULING = {
+  likely_eligible:   ["you qualify", false],
+  likely_ineligible: ["you do not qualify", true],
+  action_needed:     ["something to fix first", false],
+  unclear:           ["unclear", false]
+};
 
-async function loadQueue() {
+async function loadDocket() {
   const data = await (await fetch("/api/queue")).json();
-  renderStats(data);
+  renderStandfirst(data);
   if (!data.count) {
-    $("queue").className = "empty";
-    $("queue").textContent = "Nothing waiting. Check some listings above.";
+    $("docket").className = "empty";
+    $("docket").textContent = "Nothing waiting. Check a listing above and it will land here.";
     return;
   }
-  $("queue").className = "";
-  $("queue").innerHTML = data.items.map(i => `
-    <div class="qrow ${i.deadline_status === "urgent" ? "urgent" : ""}">
-      <button class="qhead" aria-expanded="${openRun === i.run_id}" onclick="toggleDetail('${i.run_id}')">
-        <div class="qmain">
-          <div class="qname">${esc(i.opportunity_name)}</div>
-          <div class="qsub">${i.owner ? "waiting on " + esc(i.owner) : "<strong>nobody assigned</strong>"}
-            ${i.blockers.length ? " · " + i.blockers.length + " blocker" + (i.blockers.length > 1 ? "s" : "") : ""}
-            ${i.deadline_text ? " · closes " + esc(i.deadline_text) : ""}</div>
-        </div>
-        <div class="qside">${deadlineChip(i)}${overallChip(i.overall)}
-          <span class="chev">${openRun === i.run_id ? "hide" : "review"}</span></div>
+  $("docket").className = "";
+  $("docket").innerHTML = data.items.map((i, idx) => {
+    const [word, bad] = RULING[i.overall] || RULING.unclear;
+    return `
+    <div class="matter">
+      <button class="matter-head" aria-expanded="${openRun === i.run_id}" onclick="toggleMatter('${i.run_id}')">
+        <span class="matter-no">${idx + 1}</span>
+        <span>
+          <span class="matter-name">${esc(i.opportunity_name)}</span>
+          <span class="matter-sub">${i.owner
+            ? "with " + esc(i.owner)
+            : '<span class="unassigned">nobody assigned</span>'}${
+            i.blockers.length ? " · " + i.blockers.length + (i.blockers.length > 1 ? " blockers" : " blocker") : ""}${
+            i.deadline_text ? " · closes " + esc(i.deadline_text) : ""}</span>
+        </span>
+        <span class="matter-right">${dueText(i)}<span${bad ? ' class="ruling bad"' : ""}>${word}</span></span>
       </button>
-      <div class="qbody ${openRun === i.run_id ? "" : "hidden"}" id="body-${i.run_id}">
-        ${openRun === i.run_id ? '<div class="empty">Loading…</div>' : ""}
+      <div class="matter-body ${openRun === i.run_id ? "" : "hidden"}" id="body-${i.run_id}">
+        ${openRun === i.run_id ? '<p class="empty">Opening…</p>' : ""}
       </div>
-    </div>`).join("");
-  if (openRun) renderDetail(openRun);
+    </div>`; }).join("");
+  if (openRun) renderMatter(openRun);
 }
 
-function renderStats(q) {
-  $("stats").innerHTML = `
-    <div class="stat"><div class="n">${q.count}</div><div class="l">awaiting a decision</div></div>
-    <div class="stat ${q.closing_within_3_days ? "alert" : ""}">
-      <div class="n">${q.closing_within_3_days}</div><div class="l">closing within 3 days</div></div>
-    <div class="stat ${q.unowned ? "alert" : ""}">
-      <div class="n">${q.unowned}</div><div class="l">with nobody assigned</div></div>`;
+function renderStandfirst(q) {
+  if (!q.count) { $("standfirst").innerHTML = "Nothing is waiting on a decision yet."; return; }
+  const bits = [`<b>${q.count}</b> ${q.count === 1 ? "listing is" : "listings are"} waiting on a decision`];
+  if (q.closing_within_3_days) bits.push(`<span class="flag"><b>${q.closing_within_3_days}</b> ${
+    q.closing_within_3_days === 1 ? "closes" : "close"} within three days</span>`);
+  if (q.unowned) bits.push(`<span class="flag"><b>${q.unowned}</b> ${
+    q.unowned === 1 ? "has" : "have"} nobody assigned</span>`);
+  $("standfirst").innerHTML = bits.join(". ") + ".";
 }
 
-async function toggleDetail(runId) {
+async function toggleMatter(runId) {
   openRun = openRun === runId ? null : runId;
-  await loadQueue();
+  await loadDocket();
 }
 
-async function renderDetail(runId) {
+const VERDICT = {
+  pass:         ["✓", "passes", false],
+  fail:         ["✗", "blocks you", true],
+  action_needed:["!", "needs doing", false],
+  unclear:      ["?", "unclear", false],
+  not_stated:   ["–", "not stated", false]
+};
+
+async function renderMatter(runId) {
   const box = $("body-" + runId);
   if (!box) return;
   let data;
-  try {
-    data = await (await fetch("/api/run/" + runId)).json();
-  } catch (e) { box.innerHTML = '<div class="empty">Could not load this one.</div>'; return; }
+  try { data = await (await fetch("/api/run/" + runId)).json(); }
+  catch (e) { box.innerHTML = '<p class="empty">Could not open this one.</p>'; return; }
 
   const a = data.analysis, qc = a.quote_check_summary || {};
-  let h = `<p style="margin:13px 0 12px">${esc(a.summary || "")}</p>`;
+  let h = `<p style="margin:14px 0 16px;max-width:62ch">${esc(a.summary || "")}</p>`;
 
   if ((a.blockers || []).length) {
-    h += `<div class="banner err"><strong>Blockers, quoted and confirmed:</strong> ${a.blockers.map(esc).join("; ")}</div>`;
+    h += `<p class="alert"><b>Blocks you, quoted and confirmed:</b> ${a.blockers.map(esc).join("; ")}.</p>`;
   }
   if ((a.unconfirmed_blockers || []).length) {
-    h += `<div class="banner warn"><strong>Possible blockers the agent could not confirm:</strong>
-      ${a.unconfirmed_blockers.map(esc).join("; ")}. Read the listing yourself on these.</div>`;
+    h += `<p class="caution"><b>Might block you, but the quote could not be confirmed:</b>
+      ${a.unconfirmed_blockers.map(esc).join("; ")}. Read the listing yourself on these.</p>`;
   }
 
   (a.clauses || []).forEach(c => {
-    const vmap = { pass:"c-pass", fail:"c-fail", action_needed:"c-warn", unclear:"c-info", not_stated:"c-dim" };
-    h += `<div class="clause"><div class="clause-head"><div>
-        <div class="clause-cat">${esc(String(c.category || "").replace(/_/g, " "))}</div>
-        <div class="clause-req">${esc(c.requirement || "")}</div></div>
-        <span class="chip ${vmap[c.verdict] || "c-info"}">${esc(String(c.verdict || "").replace(/_/g, " "))}</span></div>`;
+    const [mark, word, bad] = VERDICT[c.verdict] || VERDICT.unclear;
+    h += `<div class="finding">
+      <div class="mark${bad ? " bad" : ""}">${mark}</div>
+      <div>
+        <div class="finding-top">
+          <div>
+            <div class="category">${esc(String(c.category || "").replace(/_/g, " "))}</div>
+            <div class="requirement">${esc(c.requirement || "")}</div>
+          </div>
+          <div class="ruling${bad ? " bad" : ""}">${word}</div>
+        </div>`;
     if (c.quote) h += `<blockquote>${esc(c.quote)}</blockquote>`;
-    h += quoteCheckLine(c.quote_check);
-    if (c.reasoning) h += `<div class="reason">${esc(c.reasoning)}</div>`;
-    h += `</div>`;
+    h += provenance(c.quote_check);
+    if (c.reasoning) h += `<p class="reason">${esc(c.reasoning)}</p>`;
+    h += `</div></div>`;
   });
 
   if ((a.coverage_gaps || []).length) {
-    h += `<p class="sec-note">Not covered in this reading: ${a.coverage_gaps.map(g => esc(g.replace(/_/g," "))).join(", ")}. Check these yourself.</p>`;
+    h += `<p class="note" style="margin-top:16px">Not reached in this reading: ${
+      a.coverage_gaps.map(g => esc(g.replace(/_/g, " "))).join(", ")}. Check those yourself.</p>`;
   }
   if ((a.missing_from_profile || []).length) {
-    h += `<p class="sec-note">You still need to confirm: ${a.missing_from_profile.map(esc).join("; ")}</p>`;
+    h += `<p class="note">Still to confirm: ${a.missing_from_profile.map(esc).join("; ")}.</p>`;
   }
 
   const m = a.run_meta || {};
-  h += `<div class="meta">Quotes: ${qc.exact || 0} exact, ${qc.near || 0} near,
-    ${qc.unverified || 0} unverified, ${qc.empty || 0} none · ${esc(m.model || "?")} via
-    ${esc(m.provider || "?")} · ${m.input_tokens != null ? m.input_tokens + " in / " + m.output_tokens + " out tokens" : "tokens not reported"}
-    · ${m.calls_this_run || 1} model call(s)</div>`;
+  h += `<p class="apparatus">Quotes: ${qc.exact || 0} found word for word, ${qc.near || 0} close,
+    ${qc.unverified || 0} not found, ${qc.empty || 0} not claimed. Read by ${esc(m.model || "?")}
+    on ${esc(m.provider || "?")}${m.input_tokens != null
+      ? `, ${m.input_tokens} tokens in and ${m.output_tokens} out` : ""}, in ${m.calls_this_run || 1}
+    call${(m.calls_this_run || 1) > 1 ? "s" : ""}.</p>`;
 
-  h += `<div class="checkpoint">
-      <h3>Nothing has been sent anywhere.</h3>
-      <p class="sec-note" style="margin:0 0 13px">This enters your shortlist only when you decide.
-        The agent has no way to submit an application — you do that on the funder's own site.</p>
-      <label for="pitch-${runId}">Draft one-line pitch — edit it before you keep it</label>
-      <textarea id="pitch-${runId}" style="min-height:64px">${esc(a.draft_pitch || "")}</textarea>`;
+  h += `<div class="decision">
+      <h3>Nothing has been sent anywhere</h3>
+      <p class="note" style="margin-bottom:14px">This moves out of the list only when you say so.
+        Funding Scout has no way to submit an application — that part stays with you, on the funder's own site.</p>
+      <label for="pitch-${runId}">A line about the startup, for this listing. Change it before you keep it.</label>
+      <textarea id="pitch-${runId}" style="min-height:62px">${esc(a.draft_pitch || "")}</textarea>`;
 
   if ((a.draft_answers || []).length) {
-    h += `<div class="mt"><label>Draft answers to the listing's questions</label><table><tbody>`;
+    h += `<div class="mt"><label>Draft answers to what it asks</label><table><tbody>`;
     a.draft_answers.forEach(d => {
-      h += `<tr><th style="width:32%">${esc(d.question || "")}</th><td>${esc(d.answer || "")}</td></tr>`;
+      h += `<tr><th style="width:34%">${esc(d.question || "")}</th><td>${esc(d.answer || "")}</td></tr>`;
     });
     h += `</tbody></table></div>`;
   }
 
-  h += `<div class="mt"><label for="note-${runId}">Your note — why you decided this</label>
-      <input id="note-${runId}" placeholder="e.g. worth it, but we must register the company first"></div>
+  h += `<div class="mt"><label for="note-${runId}">Why you decided that</label>
+      <input id="note-${runId}" placeholder="Worth it, but we have to register the company first"></div>
     <div class="row mt">
-      <button onclick="decide('${runId}','approved')">Approve</button>
-      <button class="secondary" onclick="decide('${runId}','needs_more_info')">Needs more info</button>
-      <button class="secondary" onclick="decide('${runId}','rejected')">Reject</button>
+      <button onclick="decide('${runId}','approved')">Keep it</button>
+      <button class="quiet" onclick="decide('${runId}','needs_more_info')">Need to know more</button>
+      <button class="quiet" onclick="decide('${runId}','rejected')">Drop it</button>
     </div></div>`;
 
   box.innerHTML = h;
 }
 
-function quoteCheckLine(check) {
+function provenance(check) {
   if (!check) return "";
-  const map = {
-    exact: ["q-exact", "Quote found in the source text, word for word."],
-    near: ["q-near", "Close match only (" + Math.round((check.similarity || 0) * 100) + "% similar). Read the source before relying on it."],
-    unverified: ["q-unverified", "Not found in the source text. Treated as unconfirmed, verdict downgraded."],
-    empty: ["q-empty", "No quote: the listing does not state this."]
-  };
-  const [cls, text] = map[check.status] || ["q-empty", check.status];
-  let html = `<div class="qcheck ${cls}">${esc(text)}</div>`;
-  if (check.status !== "exact" && check.closest) {
-    html += `<div class="qcheck q-empty">Closest real text: &ldquo;${esc(check.closest.slice(0, 200))}&rdquo;</div>`;
-  }
-  return html;
+  if (check.status === "exact")
+    return `<p class="provenance">Found in the listing, word for word.</p>`;
+  if (check.status === "near")
+    return `<p class="provenance">Only a close match, ${Math.round((check.similarity || 0) * 100)}% of the way there. Read the listing before you rely on it.${
+      check.closest ? ` What it actually says: “${esc(check.closest.slice(0, 180))}”` : ""}</p>`;
+  if (check.status === "unverified")
+    return `<p class="provenance bad">This sentence is not in the listing. The ruling above has been pulled back to “unclear”.${
+      check.closest ? ` The nearest real wording: “${esc(check.closest.slice(0, 180))}”` : ""}</p>`;
+  return `<p class="provenance">The listing says nothing about this.</p>`;
 }
 
 async function decide(runId, decision) {
   try {
-    await api("/api/decision", {
-      run_id: runId, decision,
+    await api("/api/decision", { run_id: runId, decision,
       final_pitch: ($("pitch-" + runId) || {}).value || "",
-      note: ($("note-" + runId) || {}).value || ""
-    });
-    banner("Recorded as " + decision.replace(/_/g, " ") + ". Nothing was submitted to the funder.", "ok");
+      note: ($("note-" + runId) || {}).value || "" });
+    const said = { approved: "Kept", rejected: "Dropped", needs_more_info: "Left open, still waiting on a person" };
+    message(said[decision] + ". Nothing went to the funder.", "good");
     if (openRun === runId && decision !== "needs_more_info") openRun = null;
     await refresh();
-  } catch (e) { banner(e.message, "err"); }
+  } catch (e) { message(e.message, "bad"); }
 }
 
 /* ---------- decided ---------- */
 
-async function loadShortlist() {
+async function loadDecided() {
   const data = await (await fetch("/api/shortlist")).json();
   if (!data.count) {
-    $("shortlist").className = "empty";
-    $("shortlist").textContent = "Nothing decided yet.";
+    $("decided").className = "empty";
+    $("decided").textContent = "Nothing decided yet. Your rulings and your reasons will be kept here.";
     return;
   }
-  $("shortlist").className = "";
-  let h = `<table><thead><tr><th>Opportunity</th><th>Your call</th><th>Deadline</th>
-    <th>Blockers</th><th>Your note</th></tr></thead><tbody>`;
+  const said = { approved: "Kept", rejected: "Dropped", needs_more_info: "Left open" };
+  $("decided").className = "";
+  let h = `<table><thead><tr><th>Listing</th><th>Your call</th><th>Closes</th>
+    <th>Blockers</th><th>Your reason</th></tr></thead><tbody>`;
   data.items.forEach(i => {
-    const cls = i.decision === "approved" ? "c-pass" : i.decision === "rejected" ? "c-fail" : "c-warn";
     h += `<tr><td>${esc(i.opportunity_name)}</td>
-      <td><span class="chip ${cls}">${esc(i.decision.replace(/_/g, " "))}</span></td>
-      <td>${esc(i.deadline_text || "-")}</td>
-      <td>${(i.blockers || []).length ? esc(i.blockers.join("; ")) : "-"}</td>
-      <td>${esc(i.note || i.final_pitch || "-")}</td></tr>`;
+      <td${i.decision === "rejected" ? ' class="bad"' : ""}>${said[i.decision] || esc(i.decision)}</td>
+      <td>${esc(i.deadline_text || "—")}</td>
+      <td>${(i.blockers || []).length ? esc(i.blockers.join("; ")) : "—"}</td>
+      <td>${esc(i.note || i.final_pitch || "—")}</td></tr>`;
   });
-  $("shortlist").innerHTML = h + "</tbody></table>";
+  $("decided").innerHTML = h + "</tbody></table>";
 }
 
-async function refresh() { await loadQueue(); await loadShortlist(); }
+async function refresh() { await loadDocket(); await loadDecided(); }
 
-async function loadHealth() {
+async function loadColophon() {
   try {
     const d = await (await fetch("/api/health")).json();
-    $("health").textContent = d.ok
-      ? "Running on " + d.providers_configured.join(", falling back to ") + ". Free tiers only, one model call per listing."
+    $("colophon").textContent = d.ok
+      ? "Reading is done by " + d.providers_configured.join(", falling back to ")
+        + ". Free tiers only, no paid credits, one call per listing. Quotes are checked in plain Python, with no model involved."
       : d.note;
-  } catch (e) { /* ignore */ }
+  } catch (e) { /* leave it blank */ }
 }
 
 const SAMPLES = [
@@ -638,7 +666,7 @@ Founders must be available full time for the duration of the programme.` }
 
 restoreProfile();
 addInput();
-loadHealth();
+loadColophon();
 refresh();
 PROFILE_FIELDS.forEach(f => $(f).addEventListener("change", readProfile));
 </script>
