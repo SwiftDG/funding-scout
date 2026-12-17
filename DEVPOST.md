@@ -40,7 +40,7 @@ answer checkable.
 
 **One profile, many listings.** You describe your startup once — sector, stage, country, whether the
 company is registered, founder age, team size, traction. It's saved. Then you paste in as many
-listings as you have, hit Check all, and walk away. Each one is a single model call.
+listings as you have, press Check them, and walk away. Each one is a single model call.
 
 **A verdict per rule, with the rule quoted.** For each listing it returns one row per requirement
 across ten fixed categories — deadline, country, registration, stage, sector, founder age, team
@@ -68,8 +68,8 @@ assigned**. An opportunity cannot quietly disappear — it sits there with a nam
 person decides.
 
 **Then it stops.** It drafts a one-line pitch and short form answers, as editable text. The
-opportunity leaves the queue only when you press Approve or Reject with a note saying why. "Needs
-more info" deliberately keeps it in the queue, because it's still waiting on a person. The agent has
+opportunity leaves the list only when you press Keep it or Drop it with a note saying why. "Need to
+know more" deliberately keeps it waiting, because it is still waiting on a person. The agent has
 no credentials, no browser and no send action — you submit the application yourself, on the funder's
 own site.
 
@@ -264,7 +264,7 @@ recorded two rules as not stated, and flagged nothing as invented. Token use was
 - Whether an "action needed" item is worth doing before the deadline
 - What the pitch actually says — the draft arrives in an editable box, and the founder's edited
   text, not the model's, is what's saved
-- Approve, Needs more info, or Reject, with a note recording the reason
+- Keep it, Need to know more, or Drop it, with a note recording the reason
 - Who owns an opportunity
 - Whether to apply at all, and the application itself: filling the funder's form and pressing submit
   is done by the founder, on the funder's own site
@@ -279,7 +279,7 @@ Neither is recoverable after the deadline. So a verdict never becomes a decision
 Four choices in the build follow from that. The draft pitch is a text box rather than a finished
 answer, so editing is the normal path and accepting unchanged is a deliberate act. Every clause
 ships with its quote, so the founder can check the agent in seconds instead of re-reading the
-listing. "Needs more info" keeps an item in the queue rather than clearing it, because an undecided
+listing. "Need to know more" keeps an item in the list rather than clearing it, because an undecided
 thing should keep asking. And the agent has no mechanism to submit anything anywhere — not a
 disabled feature, but no credentials, no browser automation and no send action in the codebase.
 
@@ -316,18 +316,30 @@ tools, no file access and no ability to make requests beyond the one page fetch 
 so the worst case of a successful injection is a wrong analysis shown to a human who has the quotes
 in front of them — not an action taken on the founder's behalf.
 
-**Limits, stated plainly.**
+**Limits, and what we did about each one.**
 
-- It reads only the text it's given. A listing behind JavaScript, a login or a PDF has to be pasted
-  in by hand, and a listing whose rules live on a linked page is judged on what it can see.
-- It doesn't find opportunities. You bring the listings.
-- A verified quote means the quote is real, not that the reasoning about it is right. The model can
-  quote a clause correctly and still reach the wrong verdict about your situation.
-- Deadline dates are taken from what the listing says. Time zones aren't resolved, so an item shown
-  as closing today may already have closed where the funder is.
-- The queue doesn't notify anyone. It makes waiting visible to someone who opens the page; it does
-  not yet chase the person whose name is on it.
-- It's not legal advice. Eligibility disputes are decided by the funder, not by this tool.
+- *It reads only the text it's given.* A listing behind JavaScript, a login or a PDF has to be
+  pasted in by hand. **What we did:** the fetcher detects a page that came back without real text
+  and says so rather than analysing an empty shell, and every quote is checked against the exact
+  text you supplied, so the agent can never be more confident than its source.
+- *It doesn't find opportunities. You bring the listings.* **What we did:** we scoped to the part
+  we could do honestly on a free tier. Searching would mean a paid search API, which the Equal
+  Access policy rules out, or scraping we couldn't stand behind.
+- *A verified quote means the quote is real, not that the reasoning about it is right.* The model
+  can quote a clause correctly and still misjudge your situation. **What we did:** the quote sits
+  next to the verdict, so checking the agent takes seconds rather than re-reading the listing. This
+  is the specific reason the human checkpoint exists and cannot be skipped.
+- *Deadline dates are taken from what the listing says, and time zones aren't resolved.* **What we
+  did:** the prompt requires a null date rather than a guess when none is stated, an item with no
+  date is shown as "no date" instead of being sorted as though it were far off, and the listing's
+  own wording is always displayed beside the count.
+- *The queue doesn't notify anyone.* It makes waiting visible to whoever opens the page; it does not
+  chase the person named on an item. **What we did:** the counts for "closing within three days" and
+  "nobody assigned" sit at the top of the page, so the gap is visible rather than silent. Notifying
+  is the first thing on the next list.
+- *It's not legal advice, and eligibility disputes are decided by the funder.* **What we did:** the
+  agent never tells you that you are eligible — it tells you what the listing says and whether that
+  text is really there. The judgement stays yours.
 
 **Bias and who this fails.** The models are trained predominantly on English text, and the prompt is
 English. A listing in French, Yoruba, Hausa, Portuguese or Arabic will be read less reliably, which
@@ -372,17 +384,17 @@ API credits to find out whether they're eligible for a grant.
    already configured.
 2. Fill in the startup profile, or use: Nigeria, pre-seed, edtech, CAC registered, founder age 18,
    team of 2. You type this once.
-3. Press **Load 3 samples** for three synthetic listings with deliberately awkward rules — a 21+ age
+3. Press **Use three samples** for three synthetic listings with deliberately awkward rules — a 21+ age
    requirement, a registration requirement, an accelerator that has already closed. Or paste real
    listings of your own. Put a name in the "who reviews these" box.
-4. Press **Check all**. Three listings, three model calls, one at a time.
+4. Press **Check them**. Three listings, three model calls, one at a time.
 5. Look at the queue. The urgent one is at the top, the closed one at the bottom, and the counters
    show how many are closing within three days and how many have nobody assigned.
 6. Open one. Each row shows the quote and, underneath it, whether that quote was found in the source
    word for word. **Open the Sahel Agritech one and look for the "could not confirm" banner** —
    that's the verifier catching a clause the model couldn't substantiate.
-7. The run stops at **Your decision**. Edit the draft pitch, add a note, choose. Approve or Reject
-   moves it to Decided; Needs more info deliberately leaves it in the queue. Nothing is sent to any
+7. The run stops at **Your decision**. Edit the draft pitch, add a note, choose. Keep it or Drop it
+   moves it to Decided; Need to know more deliberately leaves it waiting. Nothing is sent to any
    funder.
 
 If the live demo is asleep, the first request takes about 50 seconds — the free Render instance has

@@ -31,7 +31,7 @@ and make the answer checkable.
 
 1. You describe your startup once. It's saved and reused for every listing.
 2. You add as many listings as you have — pasted rules, or public URLs it fetches — and press
-   **Check all**. Each listing is one model call. The batch runs without you.
+   **Check them**. Each listing is one model call. The batch runs without you.
 3. For each, the agent returns one row per requirement across ten fixed categories, each with a
    verdict, its reasoning, and a quote from the source. Categories the listing doesn't mention are
    reported as *not stated* rather than silently skipped.
@@ -42,8 +42,8 @@ and make the answer checkable.
 5. Results land in a **queue ordered by what needs attention first** — still actionable and closing
    soonest at the top, closed at the bottom. Each row shows who it's waiting on and how many days
    are left, and the page counts how many have nobody assigned.
-6. **Human checkpoint.** An item leaves the queue only when you press Approve or Reject with a note.
-   "Needs more info" keeps it waiting, because it's still waiting on a person. The draft pitch is an
+6. **Human checkpoint.** An item leaves the list only when you press Keep it or Drop it with a note.
+   "Need to know more" keeps it waiting, because it's still waiting on a person. The draft pitch is an
    editable text box, not a finished answer. The application itself is always submitted by you, on
    the funder's own site.
 
