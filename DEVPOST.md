@@ -175,10 +175,10 @@ this project. No API key appears in this repository, in the video, or in any exp
 
 | Tool | Provider | Plan | What it did |
 |---|---|---|---|
-| Claude (Opus) | Anthropic | **[Confirm: free plan / Pro subscription]** | Wrote the first version of `agent.py`, `main.py` and `static/index.html`, the tests, the README, the architecture diagram and the first draft of this submission copy. |
+| Claude (Opus) | Anthropic | Build time only. Claude is **not** called by the agent at runtime, and no paid AI of any kind is used by the running project. | Wrote the first version of `agent.py`, `main.py` and `static/index.html`, the tests, the README, the architecture diagram and the first draft of this submission copy. |
 
-This project was substantially written with AI assistance, and we're saying so plainly rather than
-describing it as minor help. The team set the direction, chose the problem, chose the models after
+The challenge allows AI-assisted building provided it is declared. This project was substantially
+written with AI assistance, and we're saying so plainly rather than describing it as minor help. The team set the direction, chose the problem, chose the models after
 checking current free-tier limits, corrected the project's central premise when the first one turned
 out to be false, reviewed the code and the claims in this document, deployed it and tested it. The
 case study below is our own.
