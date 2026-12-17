@@ -53,5 +53,44 @@ def test_http():
     assert c.get("/api/shortlist").json()["count"] == 0
     print("http surface: index, health, validation, 404 and shortlist all correct")
 
-test_quote_checks(); test_downgrade(); test_http()
+def test_transient_retry():
+    """A 503 from the primary is retried once on the same provider."""
+    import asyncio, httpx
+    calls = {"n": 0}
+
+    async def flaky(prompt):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise httpx.HTTPStatusError(
+                "overloaded",
+                request=httpx.Request("POST", "https://example.invalid"),
+                response=httpx.Response(503),
+            )
+        return '{"clauses": [], "overall": "unclear"}', {"provider": "stub", "model": "stub"}
+
+    agent.RETRY_DELAY_SECONDS = 0
+    attempts = []
+    out, meta = asyncio.run(agent._call_with_retry("gemini", flaky, "prompt", attempts))
+    assert calls["n"] == 2, "a 503 must be retried once"
+    assert out is not None and attempts[0]["outcome"] == "HTTP 503, retried"
+
+    # A 429 is a quota, not a blip: no retry.
+    calls["n"] = 0
+
+    async def quota(prompt):
+        calls["n"] += 1
+        raise httpx.HTTPStatusError(
+            "quota",
+            request=httpx.Request("POST", "https://example.invalid"),
+            response=httpx.Response(429),
+        )
+
+    attempts = []
+    out, _ = asyncio.run(agent._call_with_retry("gemini", quota, "prompt", attempts))
+    assert calls["n"] == 1, "a 429 must not be retried"
+    assert out is None and "limit reached" in attempts[0]["outcome"]
+    print("retry: 503 retried once, 429 not retried")
+
+
+test_quote_checks(); test_downgrade(); test_transient_retry(); test_http()
 print("\nALL SMOKE TESTS PASSED")

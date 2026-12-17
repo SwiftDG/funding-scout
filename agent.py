@@ -13,6 +13,7 @@ sometimes produce a plausible sentence that is not in it. Verifying the quote
 is cheap and turns "trust the model" into "check the model".
 """
 
+import asyncio
 import difflib
 import json
 import os
@@ -28,6 +29,9 @@ GEMINI_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GROQ_KEY = os.getenv("GROQ_API_KEY", "").strip()
 
 REQUEST_TIMEOUT = 90.0
+# Transient server-side failures worth one retry. 429 is a quota, so it is not here.
+TRANSIENT_STATUSES = {500, 502, 503, 504}
+RETRY_DELAY_SECONDS = 2.5
 MAX_SOURCE_CHARS = 24000
 
 # Every opportunity is checked against at least these headings, so that a rule
@@ -324,6 +328,43 @@ def available_providers() -> list[str]:
     return providers
 
 
+async def _call_with_retry(name, fn, user_prompt, attempts):
+    """Call one provider, retrying once on a transient failure.
+
+    A free tier under load returns 503 "model overloaded" fairly often, and it
+    usually clears within a second or two. One retry on the same provider costs
+    little and saves the run; a 429 is a quota and is not retried.
+    """
+    for attempt_no in (1, 2):
+        last = attempt_no == 2
+        try:
+            raw, meta = await fn(user_prompt)
+            return _parse_json(raw), meta
+        except httpx.HTTPStatusError as exc:
+            code = exc.response.status_code
+            if code in TRANSIENT_STATUSES and not last:
+                attempts.append({"provider": name, "outcome": f"HTTP {code}, retried"})
+                await asyncio.sleep(RETRY_DELAY_SECONDS)
+                continue
+            attempts.append({
+                "provider": name,
+                "outcome": "daily or per-minute free-tier limit reached"
+                if code == 429 else f"HTTP {code}",
+            })
+            return None, None
+        except (httpx.TimeoutException, httpx.TransportError) as exc:
+            if not last:
+                attempts.append({"provider": name, "outcome": f"{type(exc).__name__}, retried"})
+                await asyncio.sleep(RETRY_DELAY_SECONDS)
+                continue
+            attempts.append({"provider": name, "outcome": type(exc).__name__})
+            return None, None
+        except (httpx.HTTPError, json.JSONDecodeError, KeyError, IndexError) as exc:
+            attempts.append({"provider": name, "outcome": type(exc).__name__})
+            return None, None
+    return None, None
+
+
 async def analyse_opportunity(
     profile: dict[str, Any], source_name: str, source_text: str
 ) -> dict:
@@ -342,21 +383,16 @@ async def analyse_opportunity(
         )
 
     for name, fn in providers:
-        try:
-            raw, meta = await fn(user_prompt)
-            analysis = _parse_json(raw)
-        except httpx.HTTPStatusError as exc:
-            code = exc.response.status_code
-            reason = "daily or per-minute free-tier limit reached" if code == 429 else f"HTTP {code}"
-            attempts.append({"provider": name, "outcome": reason})
+        analysis, meta = await _call_with_retry(name, fn, user_prompt, attempts)
+        if analysis is None:
             continue
-        except (httpx.HTTPError, json.JSONDecodeError, KeyError, IndexError) as exc:
-            attempts.append({"provider": name, "outcome": f"{type(exc).__name__}"})
-            continue
-
         analysis = apply_verification(analysis, source_text)
         analysis = enrich_timing(analysis)
-        analysis["run_meta"] = {**meta, "fallbacks_tried": attempts, "calls_this_run": len(attempts) + 1}
+        analysis["run_meta"] = {
+            **meta,
+            "fallbacks_tried": attempts,
+            "calls_this_run": len(attempts) + 1,
+        }
         return analysis
 
     raise AgentError(

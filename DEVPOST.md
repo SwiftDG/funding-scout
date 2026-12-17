@@ -337,6 +337,8 @@ would read long and oddly structured listings better.
 - *Invented quote.* Handled: marked unverified, verdict downgraded, blocker separated. Tested.
 - *One listing in a batch fails.* Handled: the rest still complete and land in the queue; the failed
   ones are named back to the user.
+- *Primary returns HTTP 503 "model overloaded".* Handled: retried once on the same provider after a
+  short pause before falling back. We hit this on the first live deployment, which is why it is here.
 - *Both free tiers exhausted.* The app says which providers refused and that free tiers reset daily,
   rather than failing silently or appearing to work.
 - *Model returns malformed JSON.* The parser recovers an object from surrounding text; if it can't,
