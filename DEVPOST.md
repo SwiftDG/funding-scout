@@ -362,7 +362,7 @@ API credits to find out whether they're eligible for a grant.
 
 # How judges can test it
 
-1. Open **[your deployed URL]**. No sign-up, no key needed — the deployment's own free-tier key is
+1. Open https://funding-scout.onrender.com. No sign-up, no key needed — the deployment's own free-tier key is
    already configured.
 2. Fill in the startup profile, or use: Nigeria, pre-seed, edtech, CAC registered, founder age 18,
    team of 2. You type this once.
